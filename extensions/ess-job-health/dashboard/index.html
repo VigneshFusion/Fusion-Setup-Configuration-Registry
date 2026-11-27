@@ -1,0 +1,514 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .ej { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); }
+  .ej-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .ej-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); }
+  .ej-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
+  .ej-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); border: 1px solid currentColor; }
+  .ej-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .ej-pill--ok { color: var(--color-ok); }
+  .ej-pill--warn { color: var(--color-warn); }
+  .ej-pill--bad { color: var(--color-bad); }
+  .ej-lede { margin: 0; max-width: 72ch; font-size: var(--cds-font-size-body); line-height: 1.55; }
+  .ej-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ej-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ej-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+  .ej-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .ej-kpi { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .ej-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); letter-spacing: 0.02em; }
+  .ej-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .ej-kpi-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ej-good { color: var(--color-ok); }
+  .ej-badc { color: var(--color-bad); }
+  .ej-kpi--bad .ej-kpi-value { color: var(--color-bad); }
+  .ej-kpi--warn .ej-kpi-value { color: var(--color-warn); }
+  .ej-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .ej-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); text-wrap: balance; }
+  .ej-h3 { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .ej-cap { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; }
+  .ej-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); margin: 0; padding: 0; list-style: none; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ej-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .ej-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .ej-chart { position: relative; min-height: 240px; }
+  .ej-chart--bars { min-height: 280px; }
+  .ej-chart svg { display: block; width: 100%; overflow: visible; }
+  .ej-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .ej-chart .domain { stroke: var(--cds-chart-axis); }
+  .ej-chart .tick line { stroke: var(--cds-chart-grid); }
+  .ej-tip { position: absolute; pointer-events: none; z-index: 2; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 320px; }
+  .ej-tip b { font-weight: var(--cds-font-weight-medium); display: block; white-space: normal; }
+  .ej-tip span { color: var(--cds-text-secondary); }
+  .ej-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--cds-gap-xl); }
+  .ej-tablewrap { overflow-x: auto; }
+  .ej-tablewrap--tall { max-height: 520px; overflow-y: auto; }
+  .ej-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ej-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; background: var(--color-bg); position: sticky; top: 0; }
+  .ej-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .ej-table .num { text-align: right; white-space: nowrap; }
+  .ej-table .nowrap { white-space: nowrap; }
+  .ej-table .job { min-width: 200px; }
+  .ej-bar { display: inline-block; height: 8px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .ej-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: var(--cds-font-weight-medium); white-space: nowrap; border: 1px solid currentColor; }
+  .ej-chip--bad { color: var(--color-bad); }
+  .ej-chip--warn { color: var(--color-warn); }
+  .ej-chip--muted { color: var(--color-fg-muted); }
+  .ej-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: 8px 0; }
+  .ej-notes summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ej-notes dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 6px 16px; font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+  .ej-notes dt { font-weight: var(--cds-font-weight-medium); }
+  .ej-notes dd { margin: 0; color: var(--color-fg-muted); }
+  @media (max-width: 480px) { .ej-notes dl { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ej" data-read lang="en">
+  <header class="ej-head" id="overview">
+    <div class="ej-titlerow">
+      <h1 class="ej-title">Fusion ESS Job Health</h1>
+      <span class="ej-pill ej-pill--ok" data-health="Healthy" hidden>Healthy</span>
+      <span class="ej-pill ej-pill--warn" data-health="Needs attention" hidden>Needs attention</span>
+      <span class="ej-pill ej-pill--bad" data-health="Critical" hidden>Critical</span>
+    </div>
+    <p class="ej-lede">
+      <span data-win="24h">In the last 24 hours, </span><span data-win="72h" hidden>Across all 72 hours, </span><b data-draw="s-ok" class="dash-skeleton">—</b> of <b data-draw="s-finished" class="dash-skeleton">—</b> finished scheduled processes succeeded (<b data-draw="s-rate" class="dash-skeleton">—</b>). <b data-draw="s-errors" class="dash-skeleton">—</b> ended in error, an error rate of <b data-draw="s-errrate" class="dash-skeleton">—</b><span data-win="24h"> against <b data-draw="s-errprior" data-source="summary" data-field="errorRatePrior" data-where="window=24h" class="dash-skeleton">—</b> in the <span data-draw="s-priorhours">—</span> hours before</span>. <b data-draw="s-inflight" class="dash-skeleton">—</b> were still running or paused when the data was extracted.
+    </p>
+    <p class="ej-sub">Data from <span data-draw="d-start" class="dash-skeleton">—</span> to <span data-draw="d-end" class="dash-skeleton">—</span> · <span data-draw="d-rows">—</span> requests in the export · Windows are by process start time</p>
+    <div class="ej-controls">
+      <label for="window-select">Show</label>
+      <select class="dash-select" id="window-select" aria-label="Time window">
+        <option value="24h">Last 24 hours</option>
+        <option value="72h">All 72 hours</option>
+      </select>
+      <label for="tz-select">Times in</label>
+      <select class="dash-select" id="tz-select" aria-label="Time zone for dates and times">
+        <option value="CT">Central Time (CT)</option>
+        <option value="IST">India Standard Time (IST)</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="ej-kpis" id="kpis" aria-label="Key figures">
+    <div class="ej-card ej-kpi" id="kpi-success">
+      <span class="ej-kpi-label">Success rate</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-rate">—</span>
+      <span class="ej-kpi-note">Succeeded or warning, of finished</span>
+    </div>
+    <div class="ej-card ej-kpi" id="kpi-errors">
+      <span class="ej-kpi-label">Errors</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-errors">—</span>
+      <span class="ej-kpi-note"><span data-draw="k-errrate">—</span> error rate<span data-win="24h"> · <span data-draw="k-errdelta">—</span> vs prior <span data-draw="k-priorhours">—</span> h</span></span>
+    </div>
+    <div class="ej-card ej-kpi" id="kpi-warnings">
+      <span class="ej-kpi-label">Warnings</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-warnings">—</span>
+      <span class="ej-kpi-note"><span data-draw="k-warnrate">—</span> of finished</span>
+    </div>
+    <div class="ej-card ej-kpi" id="kpi-wait">
+      <span class="ej-kpi-label">Time to start, median</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-wait">—</span>
+      <span class="ej-kpi-note">95th percentile <span data-draw="k-wait95">—</span></span>
+    </div>
+    <div class="ej-card ej-kpi" id="kpi-total">
+      <span class="ej-kpi-label">Requests processed</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-total">—</span>
+      <span class="ej-kpi-note"><span data-draw="k-jobs">—</span> distinct jobs</span>
+    </div>
+    <div class="ej-card ej-kpi" id="kpi-inflight">
+      <span class="ej-kpi-label">Still running or paused</span>
+      <span class="ej-kpi-value dash-skeleton" data-draw="k-inflight">—</span>
+      <span class="ej-kpi-note"><span data-draw="k-longinflight">—</span> for 60 min or more</span>
+    </div>
+  </section>
+
+  <section class="ej-section" id="hourly">
+    <h2 class="ej-h2">Requests started per hour, by outcome</h2>
+    <p class="ej-cap">The same requests on two clocks. Each bar is one local clock hour, so IST bars start at half past the hour in UTC.</p>
+    <ul class="ej-legend" aria-hidden="true">
+      <li><i class="ej-sw" style="background: var(--color-ok)"></i>Succeeded</li>
+      <li><i class="ej-sw" style="background: var(--color-warn)"></i>Warning</li>
+      <li><i class="ej-sw" style="background: var(--color-bad)"></i>Error</li>
+      <li><i class="ej-sw" style="background: var(--cds-chart-muted)"></i>Cancelled</li>
+      <li><i class="ej-sw" data-sw="Running"></i>Running or paused</li>
+    </ul>
+    <h3 class="ej-h3" id="hourly-ct-title">Central Time (CT, US)</h3>
+    <div class="ej-chart dash-skeleton" data-draw="hourly-ct" data-source="hourly" id="hourly-ct"></div>
+    <h3 class="ej-h3" id="hourly-ist-title">India Standard Time (IST)</h3>
+    <div class="ej-chart dash-skeleton" data-draw="hourly-ist" data-source="hourly" id="hourly-ist"></div>
+  </section>
+
+  <div class="ej-two">
+    <section class="ej-section" id="failing-jobs">
+      <h2 class="ej-h2">Jobs with the most errors</h2>
+      <div class="ej-tablewrap ej-tablewrap--tall">
+        <table class="ej-table" data-source="jobs" data-row-key="key">
+          <thead><tr>
+            <th data-field="job">Job</th>
+            <th data-field="product">Product</th>
+            <th class="num" data-field="errors">Errors</th>
+            <th class="num" data-field="finished">Finished</th>
+            <th class="num" data-field="errorRate">Error rate</th>
+            <th data-field="lastError">Last error</th>
+          </tr></thead>
+          <tbody data-draw="failing-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ej-section" id="products">
+      <h2 class="ej-h2">Volume and errors by product</h2>
+      <div class="ej-tablewrap ej-tablewrap--tall">
+        <table class="ej-table" data-source="products" data-row-key="key">
+          <thead><tr>
+            <th data-field="product">Product</th>
+            <th class="num" data-field="total">Requests</th>
+            <th class="num" data-field="errors">Errors</th>
+            <th class="num" data-field="warnings">Warnings</th>
+            <th class="num" data-field="errorRate">Error rate</th>
+          </tr></thead>
+          <tbody data-draw="product-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="ej-two">
+    <section class="ej-section" id="slowest-jobs">
+      <h2 class="ej-h2">Slowest jobs: 95th percentile run time (minutes)</h2>
+      <p class="ej-cap">Jobs with at least 5 finished runs in the window.</p>
+      <div class="ej-chart ej-chart--bars dash-skeleton" data-draw="slowest" data-source="jobs" id="slowest-chart"></div>
+    </section>
+    <section class="ej-section" id="longest-waits">
+      <h2 class="ej-h2">Longest time to start: 95th percentile (minutes)</h2>
+      <p class="ej-cap">Process start minus submission. It includes deliberate scheduling delays as well as queueing. Jobs with at least 5 runs.</p>
+      <div class="ej-chart ej-chart--bars dash-skeleton" data-draw="waits" data-source="jobs" id="waits-chart"></div>
+    </section>
+  </div>
+
+  <section class="ej-section" id="issues">
+    <h2 class="ej-h2">Requests to review</h2>
+    <div class="ej-controls">
+      <label for="issue-select">Show</label>
+      <select class="dash-select" id="issue-select" aria-label="Kind of request">
+        <option value="">All</option>
+        <option value="Error">Errors</option>
+        <option value="Cancelled">Cancelled</option>
+        <option value="inflight">Still running or paused</option>
+        <option value="Long run">Runs of 60 min or more</option>
+      </select>
+      <span><span data-draw="issue-count">—</span> shown, newest first</span>
+    </div>
+    <div class="ej-tablewrap ej-tablewrap--tall">
+      <table class="ej-table" data-source="issues" data-row-key="requestId">
+        <thead><tr>
+          <th data-field="reason">Issue</th>
+          <th data-field="job">Job</th>
+          <th data-field="product">Product</th>
+          <th data-field="requestId">Request ID</th>
+          <th data-field="parentRequestId">Parent ID</th>
+          <th data-field="started">Started</th>
+          <th data-field="ended">Ended</th>
+          <th class="num" data-field="runMin">Run (min)</th>
+        </tr></thead>
+        <tbody data-draw="issue-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="ej-notes" id="definitions">
+    <summary>How these figures are worked out, and what the export leaves out</summary>
+    <dl>
+      <dt>Time zones</dt><dd>The export's timestamps carry a +00:00 (UTC) offset. They are shown in Central Time (America/Chicago, which follows US daylight saving) or India Standard Time (UTC+5:30). Job names that state a time, such as "6 p.m. CST", line up with this reading.</dd>
+      <dt>Windows</dt><dd>Last 24 hours means processes that started in the 24 hours before the latest time in the export. All 72 hours means every row.</dd>
+      <dt>Finished</dt><dd>Requests in state Succeeded, Warning, Error or Cancelled.</dd>
+      <dt>Success rate</dt><dd>Succeeded plus Warning, divided by Finished.</dd>
+      <dt>Error rate</dt><dd>Error divided by Finished. The 24-hour view compares it with the hours before that window in the same export.</dd>
+      <dt>Status</dt><dd>Critical when the error rate is 10% or more. Needs attention when it is 2% or more, or when any request has been running or paused for 60 minutes or more. Healthy otherwise.</dd>
+      <dt>Run time</dt><dd>EXECUTION_TIME from the export, in minutes.</dd>
+      <dt>Time to start</dt><dd>SCHEDULE_WAIT_TIME from the export: process start minus submission, in minutes.</dd>
+      <dt>Unnamed jobs</dt><dd>Rows with neither JOBNAME nor JOB_NAME2 are grouped as "Unnamed job" under their product.</dd>
+      <dt>Not in this export</dt><dd>Error messages are not in the export, so the dashboard shows which requests failed but not why. SUBMITTED_BY was left out on purpose because it holds people's names and email addresses.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+(function () {
+  const fmtInt = d3.format(',');
+  const pct2 = (v) => (v == null ? '—' : d3.format('.2f')(v) + '%');
+  const fmtMin = (v) => (v == null ? '—' : v < 10 ? d3.format('.2f')(v) : d3.format(',.1f')(v));
+  const ZONES = { CT: 'America/Chicago', IST: 'Asia/Kolkata' };
+  const tz = () => (dash.params().tz === 'IST' ? 'IST' : 'CT');
+  const zoneFmt = {};
+  const fmtZ = (name) => zoneFmt[name] || (zoneFmt[name] = new Intl.DateTimeFormat('en-GB', { timeZone: ZONES[name], day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+  const when = (t) => (t ? fmtZ(tz()).format(new Date(t)).replace(',', '') : '—');
+  const RUN_COLOR = dash.colors[0];
+  const COLOR = { Succeeded: 'var(--color-ok)', Warning: 'var(--color-warn)', Error: 'var(--color-bad)', Cancelled: 'var(--cds-chart-muted)', Running: RUN_COLOR, Paused: RUN_COLOR, Waiting: RUN_COLOR, Other: 'var(--cds-chart-muted)' };
+  const ORDER = ['Succeeded', 'Warning', 'Error', 'Cancelled', 'Running', 'Paused', 'Waiting', 'Other'];
+  const MIN_RUNS = 5;
+
+  const win = () => (dash.params().window === '72h' ? '72h' : '24h');
+  const issueKind = () => dash.params().issue || '';
+
+  // Controls: listen and set values only.
+  document.querySelectorAll('#window-select').forEach((sel) => {
+    sel.value = win();
+    sel.addEventListener('change', () => dash.setParams({ window: sel.value }));
+  });
+  document.querySelectorAll('#issue-select').forEach((sel) => {
+    sel.value = issueKind();
+    sel.addEventListener('change', () => dash.setParams({ issue: sel.value || null }));
+  });
+  document.querySelectorAll('#tz-select').forEach((sel) => {
+    sel.value = tz();
+    sel.addEventListener('change', () => dash.setParams({ tz: sel.value }));
+  });
+  document.querySelectorAll('.ej-sw[data-sw]').forEach((el) => { el.style.background = RUN_COLOR; });
+
+  function summaryRow() {
+    const s = dash.data('summary');
+    if (s.status !== 'ok') return null;
+    return (s.data || []).find((r) => r.window === win()) || null;
+  }
+  function settle(el, status) { if (status !== 'loading') el.classList.remove('dash-skeleton'); }
+
+  // Summary figures: each element is marked to the row for the chosen window.
+  const FIELDS = [
+    ['s-ok', 'ok', fmtInt], ['s-finished', 'finished', fmtInt], ['s-rate', 'successRate', pct2],
+    ['s-errors', 'errors', fmtInt], ['s-errrate', 'errorRate', pct2], ['s-inflight', 'inFlight', fmtInt],
+    ['k-rate', 'successRate', pct2], ['k-errors', 'errors', fmtInt], ['k-errrate', 'errorRate', pct2],
+    ['k-warnings', 'warnings', fmtInt], ['k-warnrate', 'warningRate', pct2],
+    ['k-wait', 'medianWaitMin', (v) => fmtMin(v) + ' min'], ['k-wait95', 'p95WaitMin', (v) => fmtMin(v) + ' min'],
+    ['k-total', 'total', fmtInt], ['k-jobs', 'jobs', fmtInt],
+    ['k-inflight', 'inFlight', fmtInt], ['k-longinflight', 'longInFlight', fmtInt],
+  ];
+  FIELDS.forEach(([name, field, fmt]) => {
+    dash.draw(name, (el) => {
+      const s = dash.data('summary'); settle(el, s.status);
+      el.setAttribute('data-source', 'summary');
+      el.setAttribute('data-field', field);
+      el.setAttribute('data-where', 'window=' + win());
+      const row = summaryRow();
+      el.textContent = row && row[field] != null ? fmt(row[field]) : '—';
+    });
+  });
+  dash.draw('s-errprior', (el) => {
+    const s = dash.data('summary'); settle(el, s.status);
+    const row = s.status === 'ok' && (s.data || []).find((r) => r.window === '24h');
+    el.textContent = row ? pct2(row.errorRatePrior) : '—';
+  });
+  ['s-priorhours', 'k-priorhours'].forEach((name) => dash.draw(name, (el) => {
+    const s = dash.data('summary');
+    const row = s.status === 'ok' && (s.data || []).find((r) => r.window === '24h');
+    el.textContent = row && row.priorHours != null ? String(row.priorHours) : '—';
+  }));
+  dash.draw('k-errdelta', (el) => {
+    const s = dash.data('summary');
+    const row = s.status === 'ok' && (s.data || []).find((r) => r.window === '24h');
+    el.replaceChildren();
+    if (!row || row.errorRate == null || row.errorRatePrior == null) { el.textContent = '—'; return; }
+    const d = Math.round((row.errorRate - row.errorRatePrior) * 100) / 100;
+    const span = document.createElement('span');
+    span.className = d <= 0 ? 'ej-good' : 'ej-badc';
+    span.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + d3.format('.2f')(Math.abs(d)) + ' pts';
+    el.append(span);
+  });
+
+  function meta(id, label) {
+    const d = dash.data(id);
+    const m = (d.meta || []).find((x) => x && x.label === label);
+    return m ? m.value : null;
+  }
+  dash.draw('d-start', (el) => { const d = dash.data('summary'); settle(el, d.status); const v = d.status === 'ok' && meta('summary', 'Data starts (UTC)'); el.textContent = v ? when(v) : '—'; });
+  dash.draw('d-end', (el) => { const d = dash.data('summary'); settle(el, d.status); const v = d.status === 'ok' && meta('summary', 'Data ends (UTC)'); el.textContent = v ? when(v) + ' ' + tz() : '—'; });
+  dash.draw('d-rows', (el) => { const d = dash.data('summary'); const v = d.status === 'ok' && meta('summary', 'Rows read'); el.textContent = v ? fmtInt(+v) : '—'; });
+
+  // Window wording, status pill and card emphasis: attributes only.
+  dash.onData(() => {
+    const w = win();
+    document.querySelectorAll('[data-win]').forEach((el) => { el.hidden = el.getAttribute('data-win') !== w; });
+    const row = summaryRow();
+    const health = !row ? null : row.errorRate >= 10 ? 'Critical' : (row.errorRate >= 2 || row.longInFlight > 0) ? 'Needs attention' : 'Healthy';
+    document.querySelectorAll('[data-health]').forEach((el) => { el.hidden = el.getAttribute('data-health') !== health; });
+    document.querySelectorAll('#kpi-errors').forEach((el) => {
+      el.classList.toggle('ej-kpi--bad', !!row && row.errorRate >= 10);
+      el.classList.toggle('ej-kpi--warn', !!row && row.errorRate >= 2 && row.errorRate < 10);
+    });
+    document.querySelectorAll('#kpi-inflight').forEach((el) => { el.classList.toggle('ej-kpi--warn', !!row && row.longInFlight > 0); });
+    document.querySelectorAll('#window-select').forEach((sel) => { if (document.activeElement !== sel) sel.value = w; });
+    document.querySelectorAll('#issue-select').forEach((sel) => { if (document.activeElement !== sel) sel.value = issueKind(); });
+    document.querySelectorAll('#tz-select').forEach((sel) => { if (document.activeElement !== sel) sel.value = tz(); });
+  });
+
+  function note(el, text) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'ej-empty'; p.textContent = text; el.append(p); }
+  function tipBox(el) { const tip = document.createElement('div'); tip.className = 'ej-tip'; tip.hidden = true; el.append(tip); return tip; }
+  function placeTip(el, tip, x, y) {
+    const w = tip.offsetWidth, h = tip.offsetHeight, W = el.clientWidth;
+    let left = x + 12; if (left + w > W) left = Math.max(0, x - w - 12);
+    tip.style.left = left + 'px'; tip.style.top = Math.max(0, y - h - 8) + 'px';
+  }
+  function tipLines(tip, head, lines) {
+    tip.replaceChildren();
+    const b = document.createElement('b'); b.textContent = head; tip.append(b);
+    lines.forEach(([k, v]) => { const line = document.createElement('div'); const s = document.createElement('span'); s.textContent = k + ': '; line.append(s, document.createTextNode(v)); tip.append(line); });
+  }
+
+  function drawHourly(el, tzName) {
+    const d = dash.data('hourly'); settle(el, d.status);
+    if (d.status === 'error') return note(el, 'The hourly chart could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    el.replaceChildren();
+    const endIso = meta('hourly', 'Data ends (UTC)');
+    const end = endIso ? Date.parse(endIso) : Date.now();
+    const cut = win() === '24h' ? end - 25 * 3600000 : -Infinity; // the hour holding the window start is included
+    const rows = (d.data || []).filter((r) => r.tz === tzName && Date.parse(r.hour) > cut);
+    if (!rows.length) return note(el, 'No requests in this window.');
+    const hours = Array.from(new Set(rows.map((r) => r.hour))).sort();
+    const local = new Map(rows.map((r) => [r.hour, r.localHour]));
+    const table = hours.map((h) => { const o = { hour: h, local: local.get(h) }; ORDER.forEach((s) => { o[s] = 0; }); return o; });
+    const idx = new Map(hours.map((h, i) => [h, i]));
+    rows.forEach((r) => { table[idx.get(r.hour)][r.status] = r.count; });
+    const series = d3.stack().keys(ORDER)(table);
+    const W = Math.max(280, el.clientWidth), H = 240;
+    const m = { top: 8, right: 8, bottom: 26, left: 44 };
+    const x = d3.scaleBand().domain(hours).range([m.left, W - m.right]).padding(0.12);
+    const ymax = d3.max(table, (t) => ORDER.reduce((a, s) => a + t[s], 0)) || 1;
+    const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - m.bottom, m.top]);
+    const tzLong = tzName === 'CT' ? 'Central Time' : 'India Standard Time';
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Stacked bars of requests started per hour in ' + tzLong + ', split by outcome');
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(d3.format('~s')))
+      .call((g) => g.select('.domain').remove());
+    const every = Math.max(1, Math.ceil(hours.length / Math.max(2, Math.floor((W - m.left) / 56))));
+    const lh = (h) => local.get(h) || '';
+    const dayLabel = (s) => { const dt = new Date(s.slice(0, 10) + 'T00:00:00Z'); return d3.utcFormat('%-d %b')(dt); };
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).tickValues(hours.filter((h) => +lh(h).slice(11, 13) % every === 0)).tickSizeOuter(0)
+        .tickFormat((h) => { const s = lh(h); return +s.slice(11, 13) === 0 ? dayLabel(s) : s.slice(11, 16); }));
+    svg.append('g').selectAll('g').data(series).join('g').style('fill', (s) => COLOR[s.key])
+      .selectAll('rect').data((s) => s).join('rect')
+      .attr('x', (p) => x(p.data.hour)).attr('width', x.bandwidth())
+      .attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])));
+    const tip = tipBox(el);
+    svg.append('g').selectAll('rect').data(table).join('rect')
+      .attr('x', (t) => x(t.hour)).attr('width', x.step()).attr('y', m.top).attr('height', H - m.top - m.bottom).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, t) => {
+        const s = t.local || '';
+        const nextH = String((+s.slice(11, 13) + 1) % 24).padStart(2, '0') + ':00';
+        const total = ORDER.reduce((a, k) => a + t[k], 0);
+        tipLines(tip, dayLabel(s) + ' ' + s.slice(11, 16) + '–' + nextH + ' ' + tzName,
+          [['Total', fmtInt(total)], ...ORDER.filter((k) => t[k] > 0).map((k) => [k, fmtInt(t[k])])]);
+        tip.hidden = false; const [px, py] = d3.pointer(ev, el); placeTip(el, tip, px, py);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+  dash.draw('hourly-ct', (el) => drawHourly(el, 'CT'));
+  dash.draw('hourly-ist', (el) => drawHourly(el, 'IST'));
+
+  function barChart(el, rows, valueKey, label) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), rowH = 26, H = rows.length * rowH + 24;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label);
+    const m = { left: Math.min(W * 0.48, 240), right: 52, top: 0, bottom: 20 };
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r[valueKey]) || 1]).nice().range([m.left, W - m.right]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.top, H - m.bottom]).padding(0.25);
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.left) / 70))).tickSizeOuter(0));
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', m.left - 8).attr('y', (r) => y(r.key) + y.bandwidth() / 2).attr('dy', '0.32em').attr('text-anchor', 'end')
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((r) => r.job)
+      .each(function () { const n = this; let guard = 200; while (n.getComputedTextLength() > m.left - 12 && n.textContent.length > 4 && guard--) n.textContent = n.textContent.slice(0, -2).trimEnd() + '…'; });
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', m.left).attr('y', (r) => y(r.key)).attr('height', y.bandwidth()).attr('width', (r) => Math.max(1, x(r[valueKey]) - m.left))
+      .attr('rx', 2).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (r) => x(r[valueKey]) + 6).attr('y', (r) => y(r.key) + y.bandwidth() / 2).attr('dy', '0.32em')
+      .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').style('font-variant-numeric', 'tabular-nums')
+      .text((r) => fmtMin(r[valueKey]));
+    const tip = tipBox(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', 0).attr('width', W).attr('y', (r) => y(r.key) - (y.step() - y.bandwidth()) / 2).attr('height', y.step()).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        tipLines(tip, r.job, [['Product', r.product], ['Runs', fmtInt(r.total)], ['Median run', fmtMin(r.medianRunMin) + ' min'], ['95th pct run', fmtMin(r.p95RunMin) + ' min'], ['Longest run', fmtMin(r.maxRunMin) + ' min'], ['Median time to start', fmtMin(r.medianWaitMin) + ' min'], ['95th pct time to start', fmtMin(r.p95WaitMin) + ' min']]);
+        tip.hidden = false; const [px, py] = d3.pointer(ev, el); placeTip(el, tip, px, py);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+  function jobsInWindow() { const d = dash.data('jobs'); return d.status === 'ok' ? (d.data || []).filter((r) => r.window === win()) : []; }
+
+  dash.draw('slowest', (el) => {
+    const d = dash.data('jobs'); settle(el, d.status);
+    if (d.status === 'error') return note(el, 'This chart could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    const rows = jobsInWindow().filter((r) => r.finished >= MIN_RUNS && r.p95RunMin != null).sort((a, b) => b.p95RunMin - a.p95RunMin).slice(0, 10);
+    if (!rows.length) return note(el, 'No job has enough runs in this window.');
+    barChart(el, rows, 'p95RunMin', 'Horizontal bars of the 95th percentile run time in minutes for the slowest jobs');
+  });
+  dash.draw('waits', (el) => {
+    const d = dash.data('jobs'); settle(el, d.status);
+    if (d.status === 'error') return note(el, 'This chart could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    const rows = jobsInWindow().filter((r) => r.total >= MIN_RUNS && r.p95WaitMin != null).sort((a, b) => b.p95WaitMin - a.p95WaitMin).slice(0, 10);
+    if (!rows.length) return note(el, 'No job has enough runs in this window.');
+    barChart(el, rows, 'p95WaitMin', 'Horizontal bars of the 95th percentile time from submission to start in minutes');
+  });
+
+  function cell(tr, text, cls) { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; }
+  function emptyRow(tbody, cols, text) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols; td.className = 'ej-empty'; td.textContent = text; tr.append(td); tbody.append(tr); }
+  function chip(td, text, kind) { td.textContent = ''; const s = document.createElement('span'); s.className = 'ej-chip ej-chip--' + kind; s.textContent = text; td.append(s); }
+  const enc = (v) => encodeURIComponent(v);
+
+  dash.draw('failing-rows', (tbody) => {
+    const d = dash.data('jobs'); tbody.replaceChildren();
+    if (d.status === 'error') return emptyRow(tbody, 6, 'This table could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    const rows = jobsInWindow().filter((r) => r.errors > 0).sort((a, b) => b.errors - a.errors || b.errorRate - a.errorRate).slice(0, 25);
+    if (!rows.length) return emptyRow(tbody, 6, 'No job ended in error in this window.');
+    rows.forEach((r) => {
+      const tr = document.createElement('tr'); tr.setAttribute('data-key', enc(r.key));
+      cell(tr, r.job, 'job'); cell(tr, r.product); cell(tr, fmtInt(r.errors), 'num'); cell(tr, fmtInt(r.finished), 'num');
+      cell(tr, pct2(r.errorRate), 'num'); cell(tr, when(r.lastError), 'nowrap');
+      tbody.append(tr);
+    });
+  });
+
+  dash.draw('product-rows', (tbody) => {
+    const d = dash.data('products'); tbody.replaceChildren();
+    if (d.status === 'error') return emptyRow(tbody, 5, 'This table could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    const rows = (d.data || []).filter((r) => r.window === win()).sort((a, b) => b.total - a.total);
+    if (!rows.length) return emptyRow(tbody, 5, 'No requests in this window.');
+    const max = d3.max(rows, (r) => r.total) || 1;
+    rows.forEach((r) => {
+      const tr = document.createElement('tr'); tr.setAttribute('data-key', enc(r.key));
+      cell(tr, r.product);
+      const td = cell(tr, '', 'num'); const bar = document.createElement('span'); bar.className = 'ej-bar';
+      bar.style.width = Math.max(2, Math.round(60 * r.total / max)) + 'px'; bar.style.background = dash.colors[0];
+      td.append(bar, document.createTextNode(fmtInt(r.total)));
+      const e = cell(tr, fmtInt(r.errors), 'num'); if (r.errors > 0) e.classList.add('ej-badc');
+      cell(tr, fmtInt(r.warnings), 'num'); cell(tr, pct2(r.errorRate), 'num');
+      tbody.append(tr);
+    });
+  });
+
+  function issueRows() {
+    const d = dash.data('issues'); if (d.status !== 'ok') return [];
+    const k = issueKind(), w = win();
+    return (d.data || []).filter((r) => (w === '72h' || r.in24h) && (!k || (k === 'inflight' ? r.reason.startsWith('Still') : r.reason === k)));
+  }
+  dash.draw('issue-count', (el) => { const d = dash.data('issues'); const n = issueRows().length; el.textContent = d.status === 'ok' ? fmtInt(Math.min(n, 200)) + (n > 200 ? ' of ' + fmtInt(n) : '') : '—'; });
+  dash.draw('issue-rows', (tbody) => {
+    const d = dash.data('issues'); tbody.replaceChildren();
+    if (d.status === 'error') return emptyRow(tbody, 8, 'This table could not load. Open Sources to see why.');
+    if (d.status !== 'ok') return;
+    const rows = issueRows().slice(0, 200);
+    if (!rows.length) return emptyRow(tbody, 8, 'Nothing of this kind in this window.');
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      const kind = r.reason === 'Error' ? 'bad' : r.reason === 'Cancelled' ? 'muted' : 'warn';
+      chip(cell(tr, ''), r.reason, kind);
+      cell(tr, r.job, 'job'); cell(tr, r.product); cell(tr, r.requestId, 'nowrap'); cell(tr, r.parentRequestId || '—', 'nowrap');
+      cell(tr, when(r.started), 'nowrap'); cell(tr, when(r.ended), 'nowrap'); cell(tr, fmtMin(r.runMin), 'num');
+      tbody.append(tr);
+    });
+  });
+})();
+</script>
